@@ -1,26 +1,35 @@
 import json
-from typing import Any
+import requests
 from os import makedirs
+from typing import Any
 from pathlib import Path
 from time import time, asctime, ctime
-from dataclasses import dataclass
 
 HEADER_USER_AGENT: dict[str, str] = {
     "User-Agent": "baerkanogue@gmail.com",
 }
 
-CACHE_DIR_PATH = Path(".cache")
-CACHE_IMAGES_DIR_PATH = Path(CACHE_DIR_PATH, "images")
-ETAGS_FILE_PATH = Path(CACHE_DIR_PATH, "etags.json")
-TIME_FILE_PATH = Path(CACHE_DIR_PATH, "time.json")
+CACHE_DIR_PATH = Path(".cache").absolute()
+CACHE_IMAGES_DIR_PATH = Path(CACHE_DIR_PATH, "images").absolute()
+ETAGS_FILE_PATH = Path(CACHE_DIR_PATH, "etags.json").absolute()
+TIME_FILE_PATH = Path(CACHE_DIR_PATH, "time.json").absolute()
+
+UNIQUE_CATEGORIES: list[str] = [
+    "UniqueWeapons",
+    "UniqueArmours",
+    "UniqueAccessories",
+    "UniqueFlasks",
+    "UniqueCharms",
+    "UniqueJewels",
+    "UniqueSanctumRelics",
+    "UniqueTablets",
+]
 
 COOLDOWN_MINUTES: int = 5
 
 
-@dataclass
-class TimeReport:
-    time_epoch: float
-    time_ascii: str
+def get_current_trade_league() -> str:
+    return ""
 
 
 def create_dirs(*dirs: Path) -> None:
