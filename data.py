@@ -39,6 +39,7 @@ class Unique:
     level_required: int
     categories: list[str]
     affixes: list[str]
+    poe2db_url: str
 
 
 def uniques_collection_to_objects(
@@ -54,14 +55,22 @@ def uniques_collection_to_objects(
         )
         new_unique = Unique(
             name=unique["itemId"],
-            icon=Path(CACHE_IMAGES_DIR_PATH, f"{unique['detailsId']}.png").absolute(),
+            icon=Path(CACHE_IMAGES_DIR_PATH, format_image_file_name(unique)),
             level_required=unique["levelRequired"],
             categories=category_to_categories(unique["category"]),
             affixes=get_affixes(unique),
+            poe2db_url=format_poe2db_url(unique),
         )
         uniques.append(new_unique)
 
     return uniques
+
+
+def format_poe2db_url(unique: dict[str, Any]) -> str:
+    BASE_URL: str = "https://poe2db.tw/"
+    url_extension: str = unique["name"]
+    url_extension = url_extension.replace(" ", "_")
+    return BASE_URL + url_extension
 
 
 def download_unique_image(
@@ -84,7 +93,7 @@ def download_unique_image(
 
     icon_path = Path(
         CACHE_IMAGES_DIR_PATH,
-        format_image_file_name(unique, icon_url),
+        format_image_file_name(unique),
     ).absolute()
     if icon_path.exists():
         return
@@ -114,11 +123,11 @@ def download_unique_image(
             raise Exception(f"Unhandled status code: {status_code}")
 
 
-def format_image_file_name(unique: dict[str, Any], unique_url: str) -> str:
+def format_image_file_name(unique: dict[str, Any]) -> str:
     item_name: str = unique["detailsId"]
     item_name = item_name.replace("-", "_")
 
-    item_suffix = str(Path(unique_url).suffix)
+    item_suffix = str(Path(unique["icon"]).suffix)
 
     return item_name + item_suffix
 
