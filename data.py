@@ -3,6 +3,7 @@ import requests
 from os import makedirs
 from typing import Any
 from pathlib import Path
+from pprint import pformat
 from dataclasses import dataclass
 from time import time, asctime, ctime
 
@@ -41,20 +42,100 @@ class Unique:
 
 
 def uniques_collection_to_objects(
+    use_cache: bool,
+    etags: dict[str, str],
     uniques_collection: list[dict[str, Any]],
 ) -> list[Unique]:
     uniques: list[Unique] = []
 
-    for unique in uniques_collection:
+    for index, unique in enumerate(uniques_collection):
+        download_unique_image(
+            use_cache, etags, unique, index + 1, len(uniques_collection)
+        )
         new_unique = Unique(
             name=unique["itemId"],
-            icon=unique["icon"],
+            icon=Path(CACHE_IMAGES_DIR_PATH, f"{unique['detailsId']}.png").absolute(),
             level_required=unique["levelRequired"],
             categories=category_to_categories(unique["category"]),
-            affixes=#TODO
+            affixes=get_affixes(unique),
         )
+        uniques.append(new_unique)
 
     return uniques
+
+
+def download_unique_image(
+    use_cache: bool,
+    etags: dict[str, str],
+    unique: dict[str, Any],
+    unique_index: int,
+    uniques_length: int,
+) -> None:
+    if use_cache:
+        return
+
+    icon_url: str | None = unique.get("icon")
+    if not icon_url:
+        return
+
+    etags_copy: dict[str, str] = etags.copy()
+    url_etag: str | None = etags_copy.get(icon_url)
+    header = prepare_header(etag=url_etag)
+
+    icon_path = Path(
+        CACHE_IMAGES_DIR_PATH,
+        format_image_file_name(unique, icon_url),
+    ).absolute()
+    if icon_path.exists():
+        return
+
+    response: requests.Response = requests.get(icon_url, headers=header, timeout=15)
+    status_code: int = response.status_code
+    response.raise_for_status()
+
+    match status_code:
+        case 304:
+            return
+        case 200:
+            print(
+                f"\r\033[K[{unique_index}/{uniques_length}] "
+                f"Downloading {unique["itemId"]}'s image...",
+                end="",
+                flush=True,
+            )
+
+            etags_copy[icon_url] = response.headers.get("ETag", "")
+            write_etags(etags_copy)
+
+            with open(icon_path, "wb") as image_data:
+                image_data.write(response.content)
+
+        case _:
+            raise Exception(f"Unhandled status code: {status_code}")
+
+
+def format_image_file_name(unique: dict[str, Any], unique_url: str) -> str:
+    item_name: str = unique["detailsId"]
+    item_name = item_name.replace("-", "_")
+
+    item_suffix = str(Path(unique_url).suffix)
+
+    return item_name + item_suffix
+
+
+def get_affixes(unique: dict[str, Any]) -> list[str]:
+    affixes: list[str] = []
+
+    implicits: list[dict[str, Any]] | None = unique.get("implicitModifiers")
+    explicits: list[dict[str, Any]] | None = unique.get("explicitModifiers")
+    modifiers: list[list[dict[str, Any]] | None] = [implicits, explicits]
+
+    for modifier_type in modifiers:
+        if modifier_type:
+            for mod in modifier_type:
+                affixes.append(mod["text"])
+
+    return affixes
 
 
 def category_to_categories(category: str) -> list[str]:
@@ -66,14 +147,14 @@ def category_to_categories(category: str) -> list[str]:
 
 
 def get_uniques_collection(
-    league_id: str, etags: dict[str, str], reuse_cache: bool
+    league_id: str, etags: dict[str, str], use_cache: bool
 ) -> list[dict[str, Any]]:
     all_uniques: list[dict[str, Any]] = []
-    etags_copy: dict[str, str] = etags.copy()
 
-    if reuse_cache:
+    if use_cache:
         return reuse_cached_uniques_data()
 
+    etags_copy: dict[str, str] = etags.copy()
     for index in range(len(UNIQUE_CATEGORIES)):
         current_category: str = UNIQUE_CATEGORIES[index]
         url_extension: str = (
@@ -96,8 +177,7 @@ def get_uniques_collection(
 
             case 200:
                 etags_copy[category_url] = response.headers.get("ETag", "")
-                with open(ETAGS_FILE_PATH, "w") as etags_file:
-                    json.dump(etags_copy, etags_file, indent=2)
+                write_etags(etags_copy)
 
                 all_uniques.extend(response.json()["lines"])
 
@@ -231,8 +311,12 @@ def load_etags() -> dict[str, str]:
         return etags
 
 
+def write_etags(new_etags: dict[str, str]) -> None:
+    with open(ETAGS_FILE_PATH, "w") as etags_file:
+        json.dump(new_etags, etags_file, indent=2)
+
+
 def get_uniques() -> list[Unique]:
-    uniques: list[Unique] = []
     create_dirs(
         CACHE_DIR_PATH,
         CACHE_IMAGES_DIR_PATH,
@@ -247,8 +331,15 @@ def get_uniques() -> list[Unique]:
     # print(f"Current trade league: {current_trade_league}")
 
     uniques_collection: list[dict[str, Any]] = get_uniques_collection(
-        league_id=current_trade_league, etags=etags, reuse_cache=is_cooldown_not_done
+        league_id=current_trade_league, etags=etags, use_cache=is_cooldown_not_done
     )
+
+    uniques: list[Unique] = uniques_collection_to_objects(
+        is_cooldown_not_done, etags, uniques_collection
+    )
+
+    with open(DUMP_FILE_PATH, "w") as dump_file:
+        dump_file.write(pformat(uniques, indent=2))
 
     return uniques
 
