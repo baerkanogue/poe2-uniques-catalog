@@ -16,6 +16,7 @@ CACHE_IMAGES_DIR_PATH = Path(CACHE_DIR_PATH, "images").absolute()
 ETAGS_FILE_PATH = Path(CACHE_DIR_PATH, "etags.json").absolute()
 TIME_FILE_PATH = Path(CACHE_DIR_PATH, "time.json").absolute()
 LEAGUES_FILE_PATH = Path(CACHE_DIR_PATH, "leagues.json").absolute()
+UNIQUES_FILE_PATH = Path(CACHE_DIR_PATH, "uniques.json").absolute()
 
 UNIQUE_CATEGORIES: list[str] = [
     "UniqueWeapons",
@@ -31,10 +32,66 @@ COOLDOWN_MINUTES: int = 5
 
 @dataclass
 class Unique:
-    name_id: str
-    name_pretty: str
+    name: str
     icon: Path
+    level_required: int
+    categories: list[str]
     affixes: list[str]
+
+
+def get_uniques_collection(
+    league_id: str, etags: dict[str, str], reuse_cache: bool
+) -> list[dict[str, Any]]:
+    all_uniques: list[dict[str, Any]] = []
+    etags_copy: dict[str, str] = etags.copy()
+
+    if reuse_cache:
+        return reuse_cached_uniques_data()
+
+    for index in range(len(UNIQUE_CATEGORIES)):
+        current_category: str = UNIQUE_CATEGORIES[index]
+        url_extension: str = (
+            f"/poe2/api/economy/stash/current/item/overview?league={league_id}&type={current_category}"
+        )
+        category_url: str = API_BASE_URL + url_extension
+        url_etag: str | None = etags_copy.get(category_url)
+        header: dict[str, str] = prepare_header(url_etag)
+
+        response: requests.Response = requests.get(
+            category_url, headers=header, timeout=15
+        )
+        status_code: int = response.status_code
+        response.raise_for_status()
+
+        print(f"[{status_code}] Getting {current_category} data...")
+        match status_code:
+            case 304:
+                return reuse_cached_uniques_data()
+
+            case 200:
+                etags_copy[category_url] = response.headers.get("ETag", "")
+                with open(ETAGS_FILE_PATH, "w") as etags_file:
+                    json.dump(etags_copy, etags_file, indent=2)
+
+                all_uniques.extend(response.json()["lines"])
+
+            case _:
+                raise Exception(f"Unhandled status code: {status_code}")
+
+    with open(UNIQUES_FILE_PATH, "w") as uniques_file:
+        json.dump(all_uniques, uniques_file, indent=2)
+    return all_uniques
+
+
+def reuse_cached_uniques_data() -> list[dict[str, Any]]:
+    if not UNIQUES_FILE_PATH.exists():
+        print("ERROR: Cached data doesn't exist...")
+
+    print("Using cached uniques data...")
+    with open(UNIQUES_FILE_PATH, "r") as league_file:
+        cached_uniques: list[dict[str, Any]] = json.load(league_file)
+
+    return cached_uniques
 
 
 def get_current_trade_league(etags: dict[str, str], reuse_cache: bool) -> str:
@@ -43,28 +100,23 @@ def get_current_trade_league(etags: dict[str, str], reuse_cache: bool) -> str:
 
     request_url: str = API_BASE_URL + "/poe2/api/economy/leagues"
     leagues_etag: str | None = etags.get(request_url)
-
     etags_copy: dict[str, str] = etags.copy()
     header: dict[str, str] = prepare_header(etag=leagues_etag)
-    try:
-        response: requests.Response = requests.get(
-            request_url, headers=header, timeout=15
-        )
-        status_code: int = response.status_code
-        response.raise_for_status()
-    except requests.HTTPError as error:
-        raise error
+
+    response: requests.Response = requests.get(request_url, headers=header, timeout=15)
+    status_code: int = response.status_code
+    response.raise_for_status()
 
     print(f"[{status_code}] Getting leagues info...")
     match status_code:
         case 304:
             return reuse_cached_league_data()
         case 200:
-            response_json: list[dict[str, str]] = response.json()
             etags_copy[request_url] = response.headers.get("ETag", "")
-
             with open(ETAGS_FILE_PATH, "w") as etags_file:
                 json.dump(etags_copy, etags_file, indent=2)
+
+            response_json: list[dict[str, str]] = response.json()
             with open(LEAGUES_FILE_PATH, "w") as league_file:
                 json.dump(response_json, league_file, indent=2)
 
@@ -78,6 +130,7 @@ def reuse_cached_league_data() -> str:
     if not LEAGUES_FILE_PATH.exists():
         print("ERROR: Cached data doesn't exist...")
 
+    print("Using cached leagues data...")
     with open(LEAGUES_FILE_PATH, "r") as league_file:
         cached_leagues: list[dict[str, str]] = json.load(league_file)
 
@@ -152,7 +205,8 @@ def load_etags() -> dict[str, str]:
         return etags
 
 
-def get_uniques() -> None:
+def get_uniques() -> list[Unique]:
+    uniques: list[Unique] = []
     create_dirs(
         CACHE_DIR_PATH,
         CACHE_IMAGES_DIR_PATH,
@@ -164,7 +218,13 @@ def get_uniques() -> None:
         etags=etags,
         reuse_cache=is_cooldown_not_done,
     )
-    print(current_trade_league)
+    # print(f"Current trade league: {current_trade_league}")
+
+    uniques_collection: list[dict[str, Any]] = get_uniques_collection(
+        league_id=current_trade_league, etags=etags, reuse_cache=is_cooldown_not_done
+    )
+
+    return uniques
 
 
 if __name__ == "__main__":
