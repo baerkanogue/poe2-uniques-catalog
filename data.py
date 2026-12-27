@@ -17,6 +17,7 @@ ETAGS_FILE_PATH = Path(CACHE_DIR_PATH, "etags.json").absolute()
 TIME_FILE_PATH = Path(CACHE_DIR_PATH, "time.json").absolute()
 LEAGUES_FILE_PATH = Path(CACHE_DIR_PATH, "leagues.json").absolute()
 UNIQUES_FILE_PATH = Path(CACHE_DIR_PATH, "uniques.json").absolute()
+DUMP_FILE_PATH = Path(CACHE_DIR_PATH, "dump.txt").absolute()
 
 UNIQUE_CATEGORIES: list[str] = [
     "UniqueWeapons",
@@ -37,6 +38,31 @@ class Unique:
     level_required: int
     categories: list[str]
     affixes: list[str]
+
+
+def uniques_collection_to_objects(
+    uniques_collection: list[dict[str, Any]],
+) -> list[Unique]:
+    uniques: list[Unique] = []
+
+    for unique in uniques_collection:
+        new_unique = Unique(
+            name=unique["itemId"],
+            icon=unique["icon"],
+            level_required=unique["levelRequired"],
+            categories=category_to_categories(unique["category"]),
+            affixes=#TODO
+        )
+
+    return uniques
+
+
+def category_to_categories(category: str) -> list[str]:
+    if category[0] != "[":
+        return [category]
+    cleaned_categories: str = category.removeprefix("[").removesuffix("]")
+
+    return cleaned_categories.split("|")
 
 
 def get_uniques_collection(
