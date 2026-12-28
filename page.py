@@ -28,11 +28,16 @@ def search_text(item: Unique) -> str:
     return " ".join(text.split()).lower()
 
 
-def render_card(item: Unique) -> str:
-    affixes: str = ""
-    for affix in item.affixes:
-        affixes += f"<li>{clean(affix)}</li>"
+def format_optionnal_granted_skills(granted_skills: list[str] | None) -> str:
+    if not granted_skills:
+        return ""
 
+    skills: str = render_lines(granted_skills)
+    return f"<ul>{skills}</ul>"
+
+
+def render_card(item: Unique) -> str:
+    affixes: str = render_lines(item.affixes)
     strength, dexterity, intelligence = item.str_dex_int
 
     return f"""
@@ -50,16 +55,6 @@ def render_card(item: Unique) -> str:
             <a href="{html.escape(item.poe2db_url)}" target="_blank">See on poe2db.tw</a>
         </div>
     """
-
-
-def format_optionnal_granted_skills(granted_skills: list[str] | None) -> str:
-    if not granted_skills:
-        return ""
-
-    skills: str = ""
-    for skill in granted_skills:
-        skills += f"<li>{clean(skill)}</li>"
-    return f"<ul>{skills}</ul>"
 
 
 def render_page(items: list[Unique]) -> str:
@@ -87,6 +82,14 @@ def render_page(items: list[Unique]) -> str:
         </body>
         </html>
     """
+
+
+def render_lines(texts: list[str]) -> str:
+    items: str = ""
+    for text in texts:
+        for line in clean(text).splitlines():
+            items += f"<li>{line}</li>"
+    return items
 
 
 def main() -> None:
