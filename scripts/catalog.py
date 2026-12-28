@@ -1,4 +1,4 @@
-from page import create_page
+from scripts.page import create_page
 
 
 def main() -> None:
