@@ -1,3 +1,4 @@
+import re
 import json
 import requests
 from os import makedirs
@@ -31,14 +32,18 @@ UNIQUE_CATEGORIES: list[str] = [
 
 COOLDOWN_MINUTES: int = 5
 
+AttributesRequirements = tuple[int, int, int]
+
 
 @dataclass
 class Unique:
     name: str
     icon: Path
     level_required: int
+    str_dex_int: AttributesRequirements
     category: str
     affixes: list[str]
+    granted_skills: list[str] | None
     poe2db_url: str
 
 
@@ -53,14 +58,78 @@ def uniques_collection_to_objects(
         new_unique = Unique(
             name=unique["itemId"],
             icon=get_nonrunmastered_image_path(unique),
-            level_required=unique["levelRequired"],
+            level_required=get_required_level(unique),
+            str_dex_int=get_attributes_requirements(unique),
             category=categories_to_category(unique["category"]),
             affixes=get_affixes(unique),
+            granted_skills=get_granted_skills(unique),
             poe2db_url=format_poe2db_url(unique),
         )
         uniques.append(new_unique)
 
     return uniques
+
+
+def get_granted_skills(unique: dict[str, Any]) -> list[str] | None:
+    modifiers: list[dict[str, Any]] | None = unique.get("grantedSkillModifiers")
+    if not modifiers:
+        return None
+
+    granted_skills: list[str] = []
+    for modifier in modifiers:
+        granted_skills.append(modifier["text"])
+
+    return granted_skills
+
+
+def get_required_level(unique: dict[str, Any]) -> int:
+    requirements_modifiers: list[dict[str, Any]] | None = unique.get(
+        "requirementModifiers"
+    )
+    if requirements_modifiers:
+        for requirement in requirements_modifiers:
+            requirement_text: str = requirement["text"]
+            if "Level" in requirement_text:
+                return extract_first_level_from_requirement_text(requirement_text)
+
+    return unique["levelRequired"]
+
+
+def get_attributes_requirements(unique: dict[str, Any]) -> AttributesRequirements:
+    strength: int = 0
+    dexterity: int = 0
+    intelligence: int = 0
+
+    requirements_modifiers: list[dict[str, Any]] | None = unique.get(
+        "requirementModifiers"
+    )
+    if not requirements_modifiers:
+        return AttributesRequirements((strength, dexterity, intelligence))
+
+    for requirement in requirements_modifiers:
+        requirement_text: str = requirement["text"]
+        if "Str" in requirement_text:
+            strength = extract_first_level_from_requirement_text(requirement_text)
+            continue
+        elif "Dex" in requirement_text:
+            dexterity = extract_first_level_from_requirement_text(requirement_text)
+            continue
+        elif "Int" in requirement_text:
+            intelligence = extract_first_level_from_requirement_text(requirement_text)
+            continue
+
+    return AttributesRequirements((strength, dexterity, intelligence))
+
+
+def extract_first_level_from_requirement_text(requirement_text: str) -> int:
+    matches: re.Match[str] | None = re.search(
+        r"\((\d+)-\d+\)|Level:\s*(\d+)", requirement_text
+    )
+
+    if matches is None:
+        return 0
+
+    return int(matches.group(1) or matches.group(2))
 
 
 def get_nonrunmastered_image_path(unique: dict[str, Any]) -> Path:
