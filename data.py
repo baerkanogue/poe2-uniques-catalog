@@ -37,7 +37,7 @@ class Unique:
     name: str
     icon: Path
     level_required: int
-    categories: list[str]
+    category: str
     affixes: list[str]
     poe2db_url: str
 
@@ -54,7 +54,7 @@ def uniques_collection_to_objects(
             name=unique["itemId"],
             icon=get_nonrunmastered_image_path(unique),
             level_required=unique["levelRequired"],
-            categories=category_to_categories(unique["category"]),
+            category=categories_to_category(unique["category"]),
             affixes=get_affixes(unique),
             poe2db_url=format_poe2db_url(unique),
         )
@@ -151,14 +151,15 @@ def get_affixes(unique: dict[str, Any]) -> list[str]:
     return affixes
 
 
-def category_to_categories(category: str) -> list[str]:
+def categories_to_category(category: str) -> str:
     if category[0] != "[":
-        return [category]
+        return category
     cleaned_categories: str = category.removeprefix("[").removesuffix("]")
 
     categories: list[str] = cleaned_categories.split("|")
+    unduplicated_list = clear_space_duplicate_in_list(categories)
 
-    return clear_space_duplicate_in_list(categories)
+    return unduplicated_list[len(unduplicated_list) - 1]
 
 
 def clear_space_duplicate_in_list(unfiltered_list: list[str]) -> list[str]:
@@ -167,6 +168,8 @@ def clear_space_duplicate_in_list(unfiltered_list: list[str]) -> list[str]:
     for string in unfiltered_list_copy:
         unspaced_string: str = string.replace(" ", "")
         for compared_string in unfiltered_list_copy:
+            if string == compared_string:
+                continue
             if unspaced_string == compared_string:
                 unfiltered_list_copy.remove(compared_string)
 
