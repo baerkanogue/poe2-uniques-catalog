@@ -55,7 +55,7 @@ def uniques_collection_to_objects(
         )
         new_unique = Unique(
             name=unique["itemId"],
-            icon=Path(CACHE_IMAGES_DIR_PATH, format_image_file_name(unique)),
+            icon=get_nonrunmastered_image_path(unique),
             level_required=unique["levelRequired"],
             categories=category_to_categories(unique["category"]),
             affixes=get_affixes(unique),
@@ -64,6 +64,14 @@ def uniques_collection_to_objects(
         uniques.append(new_unique)
 
     return uniques
+
+
+def get_nonrunmastered_image_path(unique: dict[str, Any]) -> Path:
+    unique_name_formatted: str = format_image_file_name(unique)
+    unique_name_formatted = unique_name_formatted.replace("_runemastered", "")
+    unique_name_formatted = unique_name_formatted.replace("_runeforged", "")
+
+    return Path(CACHE_IMAGES_DIR_PATH, unique_name_formatted)
 
 
 def format_poe2db_url(unique: dict[str, Any]) -> str:
@@ -81,6 +89,11 @@ def download_unique_image(
     uniques_length: int,
 ) -> None:
     if use_cache:
+        return
+
+    if "Runemastered" in unique["itemId"]:
+        return
+    if "Runeforged" in unique["itemId"]:
         return
 
     icon_url: str | None = unique.get("icon")
