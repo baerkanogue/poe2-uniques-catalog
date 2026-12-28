@@ -44,15 +44,12 @@ class Unique:
 
 def uniques_collection_to_objects(
     use_cache: bool,
-    etags: dict[str, str],
     uniques_collection: list[dict[str, Any]],
 ) -> list[Unique]:
     uniques: list[Unique] = []
 
     for index, unique in enumerate(uniques_collection):
-        download_unique_image(
-            use_cache, etags, unique, index + 1, len(uniques_collection)
-        )
+        download_unique_image(use_cache, unique, index + 1, len(uniques_collection))
         new_unique = Unique(
             name=unique["itemId"],
             icon=get_nonrunmastered_image_path(unique),
@@ -83,7 +80,6 @@ def format_poe2db_url(unique: dict[str, Any]) -> str:
 
 def download_unique_image(
     use_cache: bool,
-    etags: dict[str, str],
     unique: dict[str, Any],
     unique_index: int,
     uniques_length: int,
@@ -100,9 +96,7 @@ def download_unique_image(
     if not icon_url:
         return
 
-    etags_copy: dict[str, str] = etags.copy()
-    url_etag: str | None = etags_copy.get(icon_url)
-    header = prepare_header(etag=url_etag)
+    header = prepare_header()
 
     icon_path = Path(
         CACHE_IMAGES_DIR_PATH,
@@ -125,9 +119,6 @@ def download_unique_image(
                 end="",
                 flush=True,
             )
-
-            etags_copy[icon_url] = response.headers.get("ETag", "")
-            write_etags(etags_copy)
 
             with open(icon_path, "wb") as image_data:
                 image_data.write(response.content)
@@ -165,7 +156,21 @@ def category_to_categories(category: str) -> list[str]:
         return [category]
     cleaned_categories: str = category.removeprefix("[").removesuffix("]")
 
-    return cleaned_categories.split("|")
+    categories: list[str] = cleaned_categories.split("|")
+
+    return clear_space_duplicate_in_list(categories)
+
+
+def clear_space_duplicate_in_list(unfiltered_list: list[str]) -> list[str]:
+    unfiltered_list_copy: list[str] = unfiltered_list.copy()
+
+    for string in unfiltered_list_copy:
+        unspaced_string: str = string.replace(" ", "")
+        for compared_string in unfiltered_list_copy:
+            if unspaced_string == compared_string:
+                unfiltered_list_copy.remove(compared_string)
+
+    return unfiltered_list_copy
 
 
 def get_uniques_collection(
@@ -357,7 +362,7 @@ def get_uniques() -> list[Unique]:
     )
 
     uniques: list[Unique] = uniques_collection_to_objects(
-        is_cooldown_not_done, etags, uniques_collection
+        is_cooldown_not_done, uniques_collection
     )
 
     with open(DUMP_FILE_PATH, "w") as dump_file:
