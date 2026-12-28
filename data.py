@@ -122,14 +122,12 @@ def get_attributes_requirements(unique: dict[str, Any]) -> AttributesRequirement
 
 
 def extract_first_level_from_requirement_text(requirement_text: str) -> int:
-    matches: re.Match[str] | None = re.search(
-        r"\((\d+)-\d+\)|Level:\s*(\d+)", requirement_text
-    )
+    match = re.search(r":\s*\(?(\d+)", requirement_text)
 
-    if matches is None:
+    if match is None:
         return 0
 
-    return int(matches.group(1) or matches.group(2))
+    return int(match.group(1))
 
 
 def get_nonrunmastered_image_path(unique: dict[str, Any]) -> Path:

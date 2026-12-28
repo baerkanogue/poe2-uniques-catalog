@@ -3,6 +3,7 @@ import re
 import webbrowser
 from pathlib import Path
 from data import get_uniques, Unique
+from source import CSS, JS
 
 PAGE_TITLE: str = "Uniques Catalog"
 FAVICON = Path("media", "chance.png").absolute()
@@ -10,41 +11,21 @@ FAVICON = Path("media", "chance.png").absolute()
 OUTPUT_FILE_PATH = Path("uniques_catalog.html").absolute()
 TAG: re.Pattern = re.compile(r"\[(?:[^\[\]|]*\|)?([^\[\]]*)\]")
 
-CSS: str = """
-    :root { --bg: #16161a; --card: #202027; --border: #3a3a44;
-            --text: #d8d8dc; --muted: #8e8e99; --accent: #d89b6a; --affix: #a9b4f5;
-            --space-small: 4px; --space-medium: 12px; --space-large: 16px; }
-
-    body  { margin: 0; padding: var(--space-large); background: var(--bg); color: var(--text);
-            font: 14px/1.45 system-ui, sans-serif; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: var(--space-large); align-items: start; }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-            padding: var(--space-large); text-align: center; transition: border-color 0.15s; }
-    .card:hover { border-color: var(--accent); }
-
-    .card h3  { margin: 0 0 var(--space-small); font-size: 16px; color: var(--accent); }
-    .card p   { margin: 0; font-size: 13px; color: var(--muted); }
-    .card p + p { margin-top: var(--space-small); }
-    .card img { display: block; margin: var(--space-medium) auto; width: 100%; height: 160px;
-                object-fit: contain; }
-
-    .card ul  { list-style: none; margin: var(--space-medium) 0; padding: var(--space-medium) 0 0;
-                border-top: 1px solid var(--border); text-align: left; color: var(--affix); }
-    .card ul:empty { display: none; }
-    .card li  { white-space: pre-line; }
-    .card li + li { margin-top: 8px; }
-
-    .card a       { display: block; padding-top: var(--space-medium);
-                    border-top: 1px solid var(--border);
-                    font-size: 12px; color: var(--muted); text-decoration: none; }
-    .card a:hover { color: var(--accent); text-decoration: underline; }
-"""
-
 
 def clean(text: str) -> str:
     return html.escape(TAG.sub(r"\1", text))
+
+
+def search_text(item: Unique) -> str:
+    parts: list[str] = [
+        item.name,
+        item.category,
+        *item.affixes,
+        *(item.granted_skills or []),
+    ]
+    raw: str = " | ".join(parts)
+    text: str = raw + " | " + TAG.sub(r"\1", raw)
+    return " ".join(text.split()).lower()
 
 
 def render_card(item: Unique) -> str:
@@ -52,13 +33,18 @@ def render_card(item: Unique) -> str:
     for affix in item.affixes:
         affixes += f"<li>{clean(affix)}</li>"
 
+    strength, dexterity, intelligence = item.str_dex_int
+
     return f"""
-        <div class="card">
+        <div class="card" data-search="{html.escape(search_text(item))}"
+                data-level="{item.level_required}" data-str="{strength}"
+                data-dex="{dexterity}" data-int="{intelligence}">
             <h3>{html.escape(item.name)}</h3>
-            <p>{html.escape((item.category))}</p>
-            <img src="{item.icon.resolve().as_uri()}" alt="" loading="lazy">
+            <p>{html.escape(item.category)}</p>
+            <div class="icon"><img src="{item.icon.resolve().as_uri()}"
+                alt="" loading="lazy"></div>
             <p>Required level: {item.level_required}</p>
-            <p>Str: {item.str_dex_int[0]} Dex: {item.str_dex_int[1]} Int: {item.str_dex_int[2]}</p>
+            <p>Str: {strength} Dex: {dexterity} Int: {intelligence}</p>
             <ul>{affixes}</ul>
             {format_optionnal_granted_skills(item.granted_skills)}
             <a href="{html.escape(item.poe2db_url)}" target="_blank">See on poe2db.tw</a>
@@ -77,9 +63,9 @@ def format_optionnal_granted_skills(granted_skills: list[str] | None) -> str:
 
 
 def render_page(items: list[Unique]) -> str:
-    cards: str = "".join(render_card(item) for item in items)
-    return f"""
-        <!DOCTYPE html>
+    sorted_items: list[Unique] = sorted(items, key=lambda item: item.name.casefold())
+    cards: str = "".join(render_card(item) for item in sorted_items)
+    return f"""<!DOCTYPE html>
         <html>
         <head>
         <meta charset="utf-8">
@@ -87,7 +73,17 @@ def render_page(items: list[Unique]) -> str:
         <link rel="icon" href="{FAVICON.as_uri()}">
         <style>{CSS}</style>
         </head>
-        <body><div class="grid">{cards}</div>
+        <body>
+        <div class="controls">
+            <input id="search" type="text" placeholder="Keywords, separated by commas">
+            <input id="level" type="number" min="0" placeholder="Max level">
+            <input id="str" type="number" min="0" placeholder="Max Str">
+            <input id="dex" type="number" min="0" placeholder="Max Dex">
+            <input id="int" type="number" min="0" placeholder="Max Int">
+            <span id="count"></span>
+        </div>
+        <div class="grid">{cards}</div>
+        <script>{JS}</script>
         </body>
         </html>
     """
