@@ -2,8 +2,8 @@ import html
 import re
 import webbrowser
 from pathlib import Path
-from scripts.data import get_uniques, Unique
-from scripts.source import CSS, JS
+from data import get_uniques, Unique
+from source import CSS, JS
 
 PAGE_TITLE: str = "Uniques Catalog"
 FAVICON = Path("media", "chance.png").absolute()
