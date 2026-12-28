@@ -3,12 +3,14 @@ import re
 import webbrowser
 from pathlib import Path
 from data import get_uniques, Unique
-from source import CSS, JS
 
 PAGE_TITLE: str = "Uniques Catalog"
 FAVICON = Path("media", "chance.png").absolute()
 
 OUTPUT_FILE_PATH = Path("uniques_catalog.html").absolute()
+CSS_FILE_PATH = Path("scripts", "source.css")
+JS_FILE_PATH = Path("scripts", "source.js")
+
 TAG: re.Pattern = re.compile(r"\[(?:[^\[\]|]*\|)?([^\[\]]*)\]")
 
 
@@ -58,6 +60,11 @@ def render_card(item: Unique) -> str:
 
 
 def render_page(items: list[Unique]) -> str:
+    with open(CSS_FILE_PATH, "r") as css_file:
+        css_source: str = css_file.read()
+    with open(JS_FILE_PATH, "r") as js_file:
+        js_source: str = js_file.read()
+
     sorted_items: list[Unique] = sorted(items, key=lambda item: item.name.casefold())
     cards: str = "".join(render_card(item) for item in sorted_items)
     return f"""<!DOCTYPE html>
@@ -66,7 +73,7 @@ def render_page(items: list[Unique]) -> str:
         <meta charset="utf-8">
         <title>{PAGE_TITLE}</title>
         <link rel="icon" href="{FAVICON.as_uri()}">
-        <style>{CSS}</style>
+        <style>{css_source}</style>
         </head>
         <body>
         <div class="controls">
@@ -78,7 +85,7 @@ def render_page(items: list[Unique]) -> str:
             <span id="count"></span>
         </div>
         <div class="grid">{cards}</div>
-        <script>{JS}</script>
+        <script>{js_source}</script>
         </body>
         </html>
     """
