@@ -92,7 +92,7 @@ def render_lines(texts: list[str]) -> str:
     return items
 
 
-def main() -> None:
+def create_page() -> None:
     uniques: list[Unique] = get_uniques()
 
     with open(OUTPUT_FILE_PATH, "wb") as webpage_file:
@@ -102,4 +102,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    create_page()

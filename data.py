@@ -442,4 +442,6 @@ def get_uniques() -> list[Unique]:
 
 
 if __name__ == "__main__":
-    get_uniques()
+    from page import create_page
+
+    create_page()

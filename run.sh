@@ -13,4 +13,4 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-exec "$VENV_PATH/bin/python" page.py
+exec "$VENV_PATH/bin/python" catalog.py
