@@ -11,15 +11,15 @@
 
 ## Features
 
-- **Automatically collected data** from *[poe.ninja](https://poe.ninja)* everytime the app launches for the latest data.
-- **Multiple keyword search** separated with commas.
+- **Always up-to-date data** from *[poe.ninja](https://poe.ninja)*.
+- **Multiple keywords search** separated with commas.
 - **Player level and attributes filtering** based on item requirements.
 - **Direct links to *[poe2db](https://poe2db.tw)*, *[poe2wiki](https://poe2wiki.net)* and *[poe.ninja builds](https://poe.ninja)*** pages for more details.
 - **Runeforged and Runemastered** variants.
 
 ## How does it work
 
-1. Unique item data and images are downloaded from the [poe.ninja API](https://poe.ninja/docs/api).
+1. Unique item data and images are automatically downloaded from the [poe.ninja API](https://poe.ninja/docs/api).
 2. The data is cached locally to limit requests to the API.
 3. An offline webpage is generated for browsing and searching the items.
 
