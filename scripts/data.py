@@ -94,7 +94,8 @@ def get_granted_skills(unique: dict[str, Any]) -> list[str] | None:
 
     granted_skills: list[str] = []
     for modifier in modifiers:
-        granted_skills.append(modifier["text"])
+        if not modifier.get("optional"):
+            granted_skills.append(modifier["text"])
 
     return granted_skills
 
@@ -227,8 +228,10 @@ def get_affixes(unique: dict[str, Any]) -> list[str]:
     modifiers: list[list[dict[str, Any]] | None] = [implicits, explicits]
 
     for modifier_type in modifiers:
-        if modifier_type:
-            for mod in modifier_type:
+        if not modifier_type:
+            continue
+        for mod in modifier_type:
+            if not mod.get("optional"):
                 affixes.append(mod["text"])
 
     return affixes
