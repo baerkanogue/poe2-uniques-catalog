@@ -227,11 +227,13 @@ def get_affixes(unique: dict[str, Any]) -> list[str]:
     explicits: list[dict[str, Any]] | None = unique.get("explicitModifiers")
     modifiers: list[list[dict[str, Any]] | None] = [implicits, explicits]
 
+    category: str = unique["category"]
+
     for modifier_type in modifiers:
         if not modifier_type:
             continue
         for mod in modifier_type:
-            if not mod.get("optional"):
+            if not mod.get("optional") or "Jewel" in category:
                 affixes.append(mod["text"])
 
     return affixes
