@@ -45,6 +45,7 @@ class Unique:
     affixes: list[str]
     granted_skills: list[str] | None
     poe2db_url: str
+    poe2wiki_url: str
 
 
 def uniques_collection_to_objects(
@@ -63,7 +64,8 @@ def uniques_collection_to_objects(
             category=categories_to_category(unique["category"]),
             affixes=get_affixes(unique),
             granted_skills=get_granted_skills(unique),
-            poe2db_url=format_poe2db_url(unique),
+            poe2db_url=format_poe2db_url("https://poe2db.tw/", unique),
+            poe2wiki_url=format_poe2db_url("https://www.poe2wiki.net/wiki/", unique),
         )
         uniques.append(new_unique)
 
@@ -138,11 +140,10 @@ def get_nonrunmastered_image_path(unique: dict[str, Any]) -> Path:
     return Path(CACHE_IMAGES_DIR_PATH, unique_name_formatted)
 
 
-def format_poe2db_url(unique: dict[str, Any]) -> str:
-    BASE_URL: str = "https://poe2db.tw/"
+def format_poe2db_url(base_url: str, unique: dict[str, Any]) -> str:
     url_extension: str = unique["name"]
     url_extension = url_extension.replace(" ", "_")
-    return BASE_URL + url_extension
+    return base_url + url_extension
 
 
 def download_unique_image(

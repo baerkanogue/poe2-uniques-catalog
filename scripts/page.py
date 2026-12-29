@@ -54,7 +54,10 @@ def render_card(item: Unique) -> str:
             <p>Str: {strength} Dex: {dexterity} Int: {intelligence}</p>
             <ul>{affixes}</ul>
             {format_optionnal_granted_skills(item.granted_skills)}
-            <a href="{html.escape(item.poe2db_url)}" target="_blank">See on poe2db.tw</a>
+            <div class="links">
+                <a href="{html.escape(item.poe2wiki_url)}" target="_blank">poe2wiki.net ↗</a>
+                <a href="{html.escape(item.poe2db_url)}" target="_blank">poe2db.tw ↗</a>
+            </div>
         </div>
     """
 
