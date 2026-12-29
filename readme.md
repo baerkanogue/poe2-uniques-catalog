@@ -1,22 +1,20 @@
 # Path of Exile 2: Uniques Catalog
 
-**Find Uniques that fit your build. Search them by keyword, level and attributes.**
+**Find Uniques that fit your build. Search them by keywords, level and attributes.**
 
 <div align="center">
 
 ![Preview of the generated webpage](./media/example.webp)
-
 *Preview of the generated webpage*
 
 </div>
 
 ## Features
 
-- **Automatically collected data** from *[poe.ninja](https://poe.ninja)*
+- **Automatically collected data** from *[poe.ninja](https://poe.ninja)* everytime the app launches for the latest data.
 - **Multiple keyword search** separated with commas.
-- **Level filtering** based on item requirements.
-- **Attribute filtering** (Strength, Dexterity, Intelligence).
-- **Direct links to *[poe2db's](https://poe2db.tw)*** items page for more details.
+- **Player level and attributes filtering** based on item requirements.
+- **Direct links to *[poe2db](https://poe2db.tw)*, *[poe2wiki](https://poe2wiki.net)* and *[poe.ninja builds](https://poe.ninja)*** pages for more details.
 - **Runeforged and Runemastered** variants.
 
 ## How does it work
