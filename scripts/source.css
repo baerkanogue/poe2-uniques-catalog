@@ -1,5 +1,8 @@
+/* ---------- Variables ---------- */
+
 :root {
     color-scheme: dark;
+
     --bg: #16161a;
     --card: #202027;
     --border: #3a3a44;
@@ -7,33 +10,98 @@
     --muted: #8e8e99;
     --accent: #d89b6a;
     --affix: #a9b4f5;
+    --skill: #6fc3b8;
+    --glow: #25252d;
+
+    --font-family: system-ui, sans-serif;
+
     --space-small: 4px;
+    --space-compact: 8px;
     --space-medium: 12px;
     --space-large: 16px;
+
+    --font-title: 16px;
+    --font-base: 14px;
+    --font-small: 13px;
+    --font-tiny: 11px;
+
+    --line: 1px solid var(--border);
+    --radius: 8px;
 }
+
+/* ---------- Page ---------- */
 
 body {
     margin: 0;
     padding: var(--space-large);
     background: var(--bg);
     color: var(--text);
-    font: 14px/1.45 system-ui, sans-serif;
+    font: var(--font-base)/1.45 var(--font-family);
 }
+
+/* ---------- Top bar ---------- */
+
+.controls {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--space-medium);
+    margin: calc(-1 * var(--space-large)) calc(-1 * var(--space-large)) var(--space-large);
+    padding: var(--space-medium) var(--space-large);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    background: var(--bg);
+    border-bottom: var(--line);
+}
+
+.controls> :not(#search) {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.controls input {
+    padding: var(--space-compact);
+    background: var(--card);
+    color: var(--text);
+    border: var(--line);
+    border-radius: var(--radius);
+    font: inherit;
+}
+
+.controls input[type="number"] {
+    width: 70px;
+    padding-inline: 6px;
+}
+
+#search {
+    flex: 1;
+    min-width: 250px;
+    padding-inline: 10px;
+}
+
+/* ---------- Grid and cards ---------- */
 
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: var(--space-large);
-    align-items: start;
 }
 
 .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
     padding: var(--space-large);
+    background: var(--card);
+    border: var(--line);
+    border-radius: var(--radius);
     text-align: center;
     transition: border-color 0.15s;
+}
+
+.card[hidden] {
+    display: none;
 }
 
 .card:hover {
@@ -42,25 +110,30 @@ body {
 
 .card h3 {
     margin: 0 0 var(--space-small);
-    font-size: 16px;
     color: var(--accent);
+    font-size: var(--font-title);
 }
 
 .card p {
     margin: 0;
-    font-size: 13px;
     color: var(--muted);
+    font-size: var(--font-small);
 }
 
 .card p+p {
     margin-top: var(--space-small);
 }
 
+.card h3+p {
+    font-style: italic;
+}
+
 .card .icon {
-    margin: var(--space-medium) 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: var(--space-medium) 0;
+    background: radial-gradient(closest-side, var(--glow), transparent);
 }
 
 .card .icon img {
@@ -69,13 +142,15 @@ body {
     object-fit: contain;
 }
 
+/* ---------- Affixes and skills ---------- */
+
 .card ul {
-    list-style: none;
     margin: var(--space-medium) 0;
     padding: var(--space-medium) 0 0;
-    border-top: 1px solid var(--border);
-    text-align: left;
+    border-top: var(--line);
     color: var(--affix);
+    list-style: none;
+    text-align: left;
 }
 
 .card ul:empty {
@@ -92,58 +167,39 @@ body {
     overscroll-behavior: contain;
 }
 
+.card ul+ul {
+    color: var(--skill);
+}
+
 .card li {
     white-space: pre-line;
 }
 
 .card li+li {
-    margin-top: 8px;
+    margin-top: var(--space-compact);
 }
+
+/* ---------- Links ---------- */
 
 .card .links {
     display: flex;
+    margin-top: auto;
     padding-top: var(--space-medium);
-    border-top: 1px solid var(--border);
+    border-top: var(--line);
 }
 
 .card a {
     flex: 1;
-    font-size: 11px;
     color: var(--muted);
-    text-decoration: none;
+    font-size: var(--font-tiny);
     line-height: 0.8;
+    text-decoration: none;
 }
 
 .card a+a {
-    border-left: 1px solid var(--border);
+    border-left: var(--line);
 }
 
 .card a:hover {
     color: var(--accent);
-}
-
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-medium);
-    margin-bottom: var(--space-large);
-}
-
-.controls input {
-    padding: 8px 10px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font: inherit;
-}
-
-#search {
-    flex: 1;
-    min-width: 250px;
-}
-
-.controls input[type="number"] {
-    width: 90px;
 }

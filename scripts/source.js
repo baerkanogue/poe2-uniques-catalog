@@ -17,7 +17,7 @@ function filterCards() {
         card.hidden = !(hasWords && inLimits);
         if (!card.hidden) shown++;
     }
-    document.getElementById("count").textContent = shown + " items";
+    document.getElementById("count").textContent = shown + " Uniques";
     markScrollableLists()
 }
 

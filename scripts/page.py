@@ -82,10 +82,10 @@ def render_page(items: list[Unique]) -> str:
         <body>
         <div class="controls">
             <input id="search" type="text" placeholder="Keywords, separated by commas">
-            <input id="level" type="number" min="0" placeholder="Max level">
-            <input id="str" type="number" min="0" placeholder="Max Str">
-            <input id="dex" type="number" min="0" placeholder="Max Dex">
-            <input id="int" type="number" min="0" placeholder="Max Int">
+            <input id="level" type="number" min="0" placeholder="Level">
+            <input id="str" type="number" min="0" placeholder="Str">
+            <input id="dex" type="number" min="0" placeholder="Dex">
+            <input id="int" type="number" min="0" placeholder="Int">
             <span id="count"></span>
         </div>
         <div class="grid">{cards}</div>
