@@ -8,8 +8,8 @@ PAGE_TITLE: str = "Uniques Catalog"
 FAVICON = Path("media", "favicon.png").absolute()
 
 OUTPUT_FILE_PATH = Path("uniques_catalog.html").absolute()
-CSS_FILE_PATH = Path("scripts", "source.css")
-JS_FILE_PATH = Path("scripts", "source.js")
+CSS_FILE_PATH = Path("scripts", "source.css").absolute()
+JS_FILE_PATH = Path("scripts", "source.js").absolute()
 
 TAG: re.Pattern = re.compile(r"\[(?:[^\[\]|]*\|)?([^\[\]]*)\]")
 

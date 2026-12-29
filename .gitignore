@@ -1,5 +1,5 @@
 .cache/*
-*.html
+uniques_catalog.html
 .venv/
 
 # Byte-compiled / optimized / DLL files
