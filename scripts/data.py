@@ -46,11 +46,13 @@ class Unique:
     granted_skills: list[str] | None
     poe2db_url: str
     poe2wiki_url: str
+    poeninja_url: str
 
 
 def uniques_collection_to_objects(
     use_cache: bool,
     uniques_collection: list[dict[str, Any]],
+    league_name: str,
 ) -> list[Unique]:
     uniques: list[Unique] = []
 
@@ -64,12 +66,25 @@ def uniques_collection_to_objects(
             category=categories_to_category(unique["category"]),
             affixes=get_affixes(unique),
             granted_skills=get_granted_skills(unique),
-            poe2db_url=format_poe2db_url("https://poe2db.tw/", unique),
-            poe2wiki_url=format_poe2db_url("https://www.poe2wiki.net/wiki/", unique),
+            poe2db_url=format_poe2_url("https://poe2db.tw/", unique),
+            poe2wiki_url=format_poe2_url("https://www.poe2wiki.net/wiki/", unique),
+            poeninja_url=get_poeninja_link(unique, league_name),
         )
         uniques.append(new_unique)
 
     return uniques
+
+
+def get_poeninja_link(unique: dict[str, Any], league_name: str) -> str:
+    unique_name_url: str = unique["name"]
+    unique_name_url = unique_name_url.replace(" ", "+")
+
+    league_name_url: str = league_name.lower().replace(" ", "")
+
+    url: str = (
+        f"https://poe.ninja/poe2/builds/{league_name_url}?items={unique_name_url}"
+    )
+    return url
 
 
 def get_granted_skills(unique: dict[str, Any]) -> list[str] | None:
@@ -140,7 +155,7 @@ def get_nonrunmastered_image_path(unique: dict[str, Any]) -> Path:
     return Path(CACHE_IMAGES_DIR_PATH, unique_name_formatted)
 
 
-def format_poe2db_url(base_url: str, unique: dict[str, Any]) -> str:
+def format_poe2_url(base_url: str, unique: dict[str, Any]) -> str:
     url_extension: str = unique["name"]
     url_extension = url_extension.replace(" ", "_")
     return base_url + url_extension
@@ -433,7 +448,7 @@ def get_uniques() -> list[Unique]:
     )
 
     uniques: list[Unique] = uniques_collection_to_objects(
-        is_cooldown_not_done, uniques_collection
+        is_cooldown_not_done, uniques_collection, current_trade_league
     )
 
     with open(DUMP_FILE_PATH, "w") as dump_file:

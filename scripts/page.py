@@ -57,6 +57,7 @@ def render_card(item: Unique) -> str:
             <div class="links">
                 <a href="{html.escape(item.poe2wiki_url)}" target="_blank">poe2wiki.net ↗</a>
                 <a href="{html.escape(item.poe2db_url)}" target="_blank">poe2db.tw ↗</a>
+                <a href="{html.escape(item.poeninja_url)}" target="_blank">poe.ninja ↗</a>
             </div>
         </div>
     """
