@@ -5,7 +5,7 @@ from pathlib import Path
 from data import get_uniques, Unique
 
 PAGE_TITLE: str = "Uniques Catalog"
-FAVICON = Path("media", "chance.png").absolute()
+FAVICON = Path("media", "favicon.png").absolute()
 
 OUTPUT_FILE_PATH = Path("uniques_catalog.html").absolute()
 CSS_FILE_PATH = Path("scripts", "source.css")
