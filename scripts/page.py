@@ -81,6 +81,12 @@ def render_page(items: list[Unique]) -> str:
         </head>
         <body>
         <div class="controls">
+            <button id="sort" type="button" title="Sort by category" aria-label="Sort by category">
+                <img src="media/alpha.webp" alt="">
+            </button>
+            <button id="jewels" type="button" title="Hide jewels" aria-label="Hide jewels">
+                <img src="media/jewel.webp" alt="">
+            </button>
             <input id="search" type="text" placeholder="Keywords, separated by commas">
             <input id="level" type="number" min="0" placeholder="Level">
             <input id="str" type="number" min="0" placeholder="Str">

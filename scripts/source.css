@@ -27,6 +27,8 @@
 
     --line: 1px solid var(--border);
     --radius: 8px;
+
+    --control-height: 36px;
 }
 
 /* ---------- Page ---------- */
@@ -68,11 +70,37 @@ body {
     border: var(--line);
     border-radius: var(--radius);
     font: inherit;
+    box-sizing: border-box;
+    height: var(--control-height);
 }
 
 .controls input[type="number"] {
     width: 70px;
     padding-inline: 6px;
+}
+
+.controls button {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    background: var(--card);
+    border: var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.controls button img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+
+.controls button:hover {
+    border-color: var(--accent);
 }
 
 #search {
