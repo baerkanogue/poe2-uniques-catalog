@@ -29,7 +29,11 @@
 3. An offline webpage is generated for browsing and searching the items.
 
 ## Running the project
+### On the webpage
+You can run the project using it's [github page address](https://baerkanogue.github.io/poe2-uniques-catalog/).
 
+
+### Locally
 **You need [Python](https://wiki.python.org/python/getting-started/BeginnersGuide/Download.html) installed to run this project.**  
 **[Download](https://github.com/baerkanogue/poe2-uniques-catalog/archive/refs/heads/main.zip)** the project as ZIP file, extract it and run **[run.sh](run.sh) for Linux** or **[run.bat](run.bat)** (which call [win.ps1](win.ps1)) **for Windows**.
 
