@@ -113,7 +113,7 @@ body {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: var(--space-large);
     grid-auto-rows: 1fr;
 }
@@ -232,4 +232,10 @@ body {
 
 .card a:hover {
     color: var(--accent);
+}
+
+@media (max-width: 600px) {
+    .controls input {
+        font-size: 16px;
+    }
 }

@@ -75,6 +75,7 @@ def render_page(items: list[Unique]) -> str:
         <html>
         <head>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{PAGE_TITLE}</title>
         <link rel="icon" href="{FAVICON}">
         <style>{css_source}</style>
