@@ -5,7 +5,12 @@
 <div align="center">
 
 ![Preview of the generated webpage](./media/example.webp)
+
+<sub>
+
 *Preview of the generated webpage*
+
+</sub>
 
 </div>
 
