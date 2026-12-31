@@ -1,6 +1,8 @@
 .cache/*
 uniques_catalog.html
 .venv/
+!index.html
+media/images
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

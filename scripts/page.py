@@ -7,7 +7,7 @@ from data import get_uniques, Unique
 PAGE_TITLE: str = "Uniques Catalog"
 FAVICON = Path("media", "favicon.png").absolute()
 
-OUTPUT_FILE_PATH = Path("uniques_catalog.html").absolute()
+OUTPUT_FILE_PATH = Path("index.html").absolute()
 CSS_FILE_PATH = Path("scripts", "source.css").absolute()
 JS_FILE_PATH = Path("scripts", "source.js").absolute()
 
@@ -48,7 +48,7 @@ def render_card(item: Unique) -> str:
                 data-dex="{dexterity}" data-int="{intelligence}">
             <h3>{html.escape(item.name)}</h3>
             <p>{html.escape(item.category)}</p>
-            <div class="icon"><img src="{item.icon.resolve().as_uri()}"
+            <div class="icon"><img src="{html.escape(str(item.icon))}"
                 alt="" loading="lazy"></div>
             <p>Required level: {item.level_required}</p>
             <p>Str: {strength} Dex: {dexterity} Int: {intelligence}</p>
@@ -76,7 +76,7 @@ def render_page(items: list[Unique]) -> str:
         <head>
         <meta charset="utf-8">
         <title>{PAGE_TITLE}</title>
-        <link rel="icon" href="{FAVICON.as_uri()}">
+        <link rel="icon" href="{FAVICON}">
         <style>{css_source}</style>
         </head>
         <body>

@@ -57,10 +57,10 @@ def uniques_collection_to_objects(
     uniques: list[Unique] = []
 
     for index, unique in enumerate(uniques_collection):
-        download_unique_image(use_cache, unique, index + 1, len(uniques_collection))
+        # download_unique_image(use_cache, unique, index + 1, len(uniques_collection))
         new_unique = Unique(
             name=unique["itemId"],
-            icon=get_nonrunmastered_image_path(unique),
+            icon=unique.get("icon", ""),
             level_required=get_required_level(unique),
             str_dex_int=get_attributes_requirements(unique),
             category=categories_to_category(unique["category"]),
