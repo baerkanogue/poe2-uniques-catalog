@@ -26,5 +26,8 @@ if [ "$are_modules_installed" = false ]; then
     "$VENV_PATH/bin/python" -m pip install -r requirements.txt
 fi
 
+"$VENV_PATH/bin/python" scripts/catalog.py
 
-exec "$VENV_PATH/bin/python" ./scripts/catalog.py
+if command -v npx >/dev/null 2>&1; then
+    npx --yes js-beautify --replace index.html
+fi
