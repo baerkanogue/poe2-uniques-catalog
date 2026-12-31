@@ -183,8 +183,8 @@
         /* ---------- Affixes and skills ---------- */
 
         .card ul {
-            margin: var(--space-medium) 0;
-            padding: var(--space-medium) 0 0;
+            margin: var(--space-medium) 0 0;
+            padding: var(--space-medium) 0;
             border-top: var(--line);
             color: var(--affix);
             list-style: none;
@@ -197,7 +197,7 @@
 
         .card ul:first-of-type {
             flex: 1 1 0;
-            min-height: 240px;
+            min-height: 160px;
             overflow-y: auto;
             scrollbar-width: thin;
         }
@@ -208,6 +208,7 @@
 
         .card ul+ul {
             color: var(--skill);
+            margin-top: 0;
         }
 
         .card li {
