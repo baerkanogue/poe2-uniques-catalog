@@ -2,10 +2,8 @@ name: Update page
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # every day at 05:17 UTC
-  workflow_dispatch:        # manual "Run workflow" button
-  push:
-    branches: [main]
+    - cron: "17 5 * * *"  
+  workflow_dispatch:       
 
 permissions:
   contents: write
