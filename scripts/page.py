@@ -76,6 +76,13 @@ def render_page(items: list[Unique]) -> str:
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{PAGE_TITLE}">
+        <meta property="og:description" content="Find Uniques that fit your build for Path of Exile 2.">
+        <meta property="og:url" content="https://baerkanogue.github.io/poe2-uniques-catalog/">
+        <meta property="og:image" content="https://baerkanogue.github.io/poe2-uniques-catalog/media/example.webp">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="theme-color" content="#d89b6a">
         <title>{PAGE_TITLE}</title>
         <link rel="icon" href="{FAVICON}">
         <style>{css_source}</style>
