@@ -1,0 +1,61 @@
+name: Update page
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # every day at 05:17 UTC
+  workflow_dispatch:        # manual "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Generate index.html
+        run: |
+          pip install -r requirements.txt
+          python scripts/page.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          last_commit_age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if ! git diff --cached --quiet; then
+            git commit -m "Daily data update"
+            git push
+          elif [ "$last_commit_age" -gt $(( 50 * 86400 )) ]; then
+            git commit --allow-empty -m "Keep scheduled workflow active"
+            git push
+          fi
+
+      - name: Prepare the site
+        run: |
+          mkdir _site
+          cp -r index.html media _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
