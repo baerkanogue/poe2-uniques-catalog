@@ -34,6 +34,9 @@ jobs:
           pip install -r requirements.txt
           python scripts/page.py
 
+      - name: Format index.html
+        run: npx --yes js-beautify@1.15.4 --replace index.html
+
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
@@ -41,7 +44,7 @@ jobs:
           git add index.html
           last_commit_age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
           if ! git diff --cached --quiet; then
-            git commit -m "Daily data update"
+            git commit -m "daily data update"
             git push
           elif [ "$last_commit_age" -gt $(( 50 * 86400 )) ]; then
             git commit --allow-empty -m "Keep scheduled workflow active"
